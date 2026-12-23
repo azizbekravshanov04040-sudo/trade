@@ -1,0 +1,20 @@
+name: Build TeleAI
+on: [push, workflow_dispatch]
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install telethon anthropic pyinstaller
+      - shell: bash
+        run: |
+          extra=()
+          if [ -f TeleAI_EA.ex5 ]; then extra=(--add-data "TeleAI_EA.ex5;."); fi
+          pyinstaller --onefile --noconsole --name TeleAI "${extra[@]}" app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TeleAI-Windows
+          path: dist/TeleAI.exe
